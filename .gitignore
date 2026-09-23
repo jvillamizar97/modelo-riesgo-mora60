@@ -36,3 +36,9 @@ credentials.json
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Metadatos de Windows
+*:Zone.Identifier
+
+# Archivos locales de Kilo
+.kilo/
