@@ -1,0 +1,38 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datos
+data/*
+!data/.gitkeep
+
+# Modelos y artefactos generados
+artifacts/*
+!artifacts/.gitkeep
+
+# Variables de entorno / secretos
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
