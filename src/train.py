@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import math
+
 import joblib
 import pandas as pd
 from sklearn.metrics import (
@@ -77,7 +78,9 @@ def temporal_split(df):
 
     n_test_periods = max(
         1,
-        math.ceil(len(periods) * TEST_FRACTION_PERIODS)
+        math.ceil(
+            len(periods) * TEST_FRACTION_PERIODS
+        )
     )
 
     test_periods = periods[-n_test_periods:]
@@ -120,12 +123,18 @@ def prepare_xy(df):
     return X, y
 
 
-def calculate_metrics(y_true, y_prob, threshold):
+def calculate_metrics(
+    y_true,
+    y_prob,
+    threshold,
+):
     """
     Calcula las métricas principales del problema.
     """
 
-    y_pred = (y_prob >= threshold).astype(int)
+    y_pred = (
+        y_prob >= threshold
+    ).astype(int)
 
     tn, fp, fn, tp = confusion_matrix(
         y_true,
@@ -140,7 +149,10 @@ def calculate_metrics(y_true, y_prob, threshold):
     )
 
     return {
-        "accuracy": accuracy_score(y_true, y_pred),
+        "accuracy": accuracy_score(
+            y_true,
+            y_pred,
+        ),
         "precision": precision_score(
             y_true,
             y_pred,
@@ -196,38 +208,57 @@ def main():
 
     train_df, test_df = temporal_split(df)
 
-    X_train, y_train = prepare_xy(train_df)
-    X_test, y_test = prepare_xy(test_df)
+    X_train, y_train = prepare_xy(
+        train_df
+    )
+
+    X_test, y_test = prepare_xy(
+        test_df
+    )
 
     print("\nSeparación temporal")
+
     print(
         "Train:",
-        train_df["_fecha"].min().strftime("%Y-%m"),
+        train_df["_fecha"]
+        .min()
+        .strftime("%Y-%m"),
         "a",
-        train_df["_fecha"].max().strftime("%Y-%m"),
+        train_df["_fecha"]
+        .max()
+        .strftime("%Y-%m"),
     )
 
     print(
         "Test:",
-        test_df["_fecha"].min().strftime("%Y-%m"),
+        test_df["_fecha"]
+        .min()
+        .strftime("%Y-%m"),
         "a",
-        test_df["_fecha"].max().strftime("%Y-%m"),
+        test_df["_fecha"]
+        .max()
+        .strftime("%Y-%m"),
     )
 
-    evaluation_model = build_logistic_pipeline(
-        **BEST_PARAMS
+    evaluation_model = (
+        build_logistic_pipeline(
+            **BEST_PARAMS
+        )
     )
 
-    print("\nEntrenando modelo de evaluación...")
+    print(
+        "\nEntrenando modelo de evaluación..."
+    )
 
     evaluation_model.fit(
         X_train,
         y_train,
     )
 
-    y_prob_test = evaluation_model.predict_proba(
-        X_test
-    )[:, 1]
+    y_prob_test = (
+        evaluation_model
+        .predict_proba(X_test)[:, 1]
+    )
 
     metrics = calculate_metrics(
         y_test,
@@ -235,32 +266,37 @@ def main():
         THRESHOLD,
     )
 
-    print("\nMétricas test temporal")
+    print(
+        "\nMétricas test temporal"
+    )
 
     for name, value in metrics.items():
 
         if isinstance(value, float):
-            print(f"{name}: {value:.4f}")
+            print(
+                f"{name}: {value:.4f}"
+            )
         else:
-            print(f"{name}: {value}")
+            print(
+                f"{name}: {value}"
+            )
 
     # --------------------------------------------------------
     # Modelo productivo
     # --------------------------------------------------------
-    #
-    # Como hiperparámetros y threshold ya fueron seleccionados
-    # sin utilizar el test, después de evaluar podemos entrenar
-    # nuevamente usando TODO el histórico etiquetado.
-    # --------------------------------------------------------
 
     X_full, y_full = prepare_xy(
         df.assign(
-            _fecha=parse_fecha(df[DATE_COLUMN])
+            _fecha=parse_fecha(
+                df[DATE_COLUMN]
+            )
         )
     )
 
-    production_model = build_logistic_pipeline(
-        **BEST_PARAMS
+    production_model = (
+        build_logistic_pipeline(
+            **BEST_PARAMS
+        )
     )
 
     print(
@@ -274,7 +310,7 @@ def main():
     )
 
     # --------------------------------------------------------
-    # Guardar artefacto
+    # Guardar modelo
     # --------------------------------------------------------
 
     model_path = (
@@ -287,23 +323,42 @@ def main():
         model_path,
     )
 
+    # --------------------------------------------------------
+    # Metadata
+    # --------------------------------------------------------
+
     metadata = {
         "model_name": "LogisticRegression",
         "model_version": "1.0.0",
         "target": TARGET,
         "threshold": THRESHOLD,
         "hyperparameters": BEST_PARAMS,
-        "training_rows": int(len(X_full)),
+
+        # Muy importante para la API
+        "feature_names": list(
+            X_full.columns
+        ),
+
+        "training_rows": int(
+            len(X_full)
+        ),
+
         "training_period_start": (
-            parse_fecha(df[DATE_COLUMN])
+            parse_fecha(
+                df[DATE_COLUMN]
+            )
             .min()
             .strftime("%Y-%m")
         ),
+
         "training_period_end": (
-            parse_fecha(df[DATE_COLUMN])
+            parse_fecha(
+                df[DATE_COLUMN]
+            )
             .max()
             .strftime("%Y-%m")
         ),
+
         "test_metrics": metrics,
     }
 
@@ -322,11 +377,24 @@ def main():
             metadata,
             file,
             indent=4,
+            ensure_ascii=False,
         )
 
-    print("\nArtefactos creados:")
+    print(
+        "\nArtefactos creados:"
+    )
+
     print(model_path)
     print(metadata_path)
+
+    print(
+        "\nVariables esperadas por "
+        f"el modelo: {len(X_full.columns)}"
+    )
+
+    print(
+        list(X_full.columns)
+    )
 
 
 if __name__ == "__main__":
