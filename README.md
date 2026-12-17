@@ -1,5 +1,7 @@
 # Riesgo de mora a más de 60 días: ¿hasta dónde se puede predecir?
 
+> **Datos sintéticos.** Los clientes de este proyecto no son reales. Los resultados ilustran un método de análisis y no deben generalizarse a una entidad o población real.
+
 Análisis de 4.315 créditos de consumo (2017-01 a 2018-09) para estimar qué clientes caerán en mora de más de 60 días.
 El objetivo no fue solo entrenar un modelo, sino averiguar **cuál es el techo de predicción con estos datos** y usar el análisis exploratorio para decidir cada experimento.
 
@@ -42,7 +44,7 @@ Se usan tres grupos porque el modelo no distingue entre los tres primeros quinti
 - Bagging, pasting, subespacios, random patches, redes pequeñas y selección de variables: ninguno supera de forma concluyente a la logística. El mejor gana 0,005 (IC −0,003 a +0,014).
 - Los residuales mostraron un error en clientes con 1 a 12 meses de historial. Corregirlo mejoró el ajuste, pero no el desempeño de forma concluyente.
 
-Para mejorar harían falta otras variables, como comportamiento de pago o centrales de riesgo. Es evidencia de un techo con estas variables, no una demostración. Algunas cifras vienen de experimentos más detallados que no están en el notebook.
+En un caso real, para mejorar harían falta otras variables, como comportamiento de pago o centrales de riesgo. Es evidencia de un techo con estas variables, no una demostración. Algunas cifras vienen de experimentos más detallados que no están en el notebook.
 
 ## Equidad
 
@@ -54,6 +56,7 @@ El modelo no usa género, estado civil, edad ni personas a cargo. Aun así queda
 
 ## Limitaciones
 
+- Los datos son sintéticos: el techo y las brechas describen estos datos y pueden depender de cómo se generaron.
 - La prueba no es completamente virgen: esos meses se usaron en una versión anterior del proyecto.
 - Solo hay 90 morosos en la prueba, por lo que los intervalos son anchos.
 - Las probabilidades salen demasiado extremas (pendiente de calibración de 0,63). El score sirve para ordenar, no como probabilidad exacta.
