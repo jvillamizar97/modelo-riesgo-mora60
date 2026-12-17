@@ -1,0 +1,11 @@
+pandas==2.3.3
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.8.0
+statsmodels==0.15.0
+lightgbm==4.7.0
+matplotlib==3.11.2
+openpyxl==3.1.5
+nbconvert==7.18.0
+ipykernel==7.4.0
+imbalanced-learn==0.14.2
